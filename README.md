@@ -6,6 +6,8 @@ This project explores how students can make a limited allowance last until their
 
 `allocation.py` is the runnable Python prototype. On 24 November 2026, the active budgeting and spending logic developed in `allowance_allocation_jupyter_notebook.ipynb` was moved into this file. The notebook remains the testing ground for experiments and model development. The original airtime-flow code is preserved in Git history.
 
+`app.py` is the beginning of the local Streamlit interface for Student Mode. It currently presents an allowance-and-days setup form and confirms the submitted values in the browser. It is intentionally separate from the budgeting calculations while the interface is developed step by step; the next interface milestone is to pass its inputs to the reusable functions in `allocation.py`.
+
 The notebook and Python script both include savings modes and day advancement. Non-reluctant savings now deducts automatically when a day's feeding allowance is released, including the first day. The student selects a rate during setup; the saved rate applies to later releases.
 
 The program accepts an allowance, a positive whole-number period in days, and amounts to protect for internet, transport, and emergencies. It subtracts those commitments and treats the remaining balance as feeding funds. It includes category purchases, repeated-purchase limits, savings, day advancement, and JSON saving and loading.
@@ -79,6 +81,22 @@ python allocation.py
 
 The script requires Python 3.10 or later for `match` cases and uses only the standard library. Choose a new budget or resume today's save, then use the menu to view balances or record category purchases. Exit the session menu to save to `saved_balance.json` in the current working directory.
 
+### Run the Student Mode interface
+
+Install Streamlit once in the Python environment used for the project:
+
+```sh
+python -m pip install streamlit
+```
+
+Then start the local interface:
+
+```sh
+python -m streamlit run app.py
+```
+
+Streamlit opens the prototype in a local browser page. The current interface collects a monthly allowance and the number of days it must last. It does not yet create, save, or modify a budget; those actions remain in the terminal prototype while the interface is connected to the existing allocation rules.
+
 For notebook experiments, use the following workflow.
 
 Open `allowance_allocation_jupyter_notebook.ipynb` in Jupyter or VS Code with the Python and Jupyter extensions. Select a Python kernel and run the import and function-definition cells in order. The standalone `print(user_menu())` cell is an interactive experiment without JSON saving. For a saved session, run the following command in a new cell.
@@ -131,10 +149,11 @@ Starter research question: How does a priority-based allocation rule compare wit
 | 2026-11-24 | Migrated the notebook's category purchase and persistence functions into `allocation.py`, retaining the simple loops and match cases. | Define day advancement and carryover. |
 | 2026-11-25 | Added notebook savings modes, once-per-day voluntary contributions, carryover, scheduled mode changes, day advancement, and persistent savings state. Removed the personal Markdown guide and pushed commit `66fe44d` after all 23 checks passed. | Migrate and verify the savings milestone in the Python program. |
 | 2026-11-25 | Corrected non-reluctant savings to deduct automatically at each daily release, including setup. Stored rates and processing dates, removed the manual contribution action, and synchronized the notebook and Python program. | Continue testing complete allowance periods before the demonstration interface. |
+| 2026-11-28 | Added `app.py`, the first local Streamlit interface for Student Mode. It collects an allowance and allowance period in a submitted browser form. | Connect the setup form to the reusable commitment and allocation functions. |
 
 ## Planned development
 
-Next, continue testing complete allowance periods and clarify the remaining product rules. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is a later research direction. Functions remain together while these responsibilities develop.
+Next, connect the Streamlit setup form to the reusable commitment and allocation functions, then continue testing complete allowance periods and clarify the remaining product rules. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is a later research direction. Functions remain together while these responsibilities develop.
 
 ## GitHub workflow
 
