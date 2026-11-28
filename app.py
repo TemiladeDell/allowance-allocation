@@ -22,8 +22,9 @@ with st.form("allowance_form"):
                 )
 
     submitted = st.form_submit_button("Submit") 
-
+daily_allowance = allowance / days if days > 0 else 0
 
 if submitted:
     st.success(f"Your monthly allowance is: ₦{allowance:,.2f}")
     st.info(f"This allowance will last for {days} days.")
+    st.info(f"Your daily allowance is: ₦{daily_allowance:,.2f}")
