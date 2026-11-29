@@ -1,12 +1,13 @@
-"""Student allowance prototype. Logic copied from the development notebook."""
+"""Runnable Student Mode allowance-allocation prototype."""
 
-from datetime import datetime, date, timedelta, timezone
+import json
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation, ROUND_DOWN
+from pathlib import Path
 
 
 def budget_today():
     return datetime.now(timezone(timedelta(hours=1))).date()
-
 
 def choose_savings_mode():
     choice = input("1. Reluctant Saver\n2. Non-reluctant Saver\n").strip()
@@ -19,7 +20,6 @@ def choose_savings_mode():
             raise ValueError("Choose 1 or 2.")
 
 
-# Choose the automatic percentage once during setup or a scheduled plan change.
 def choose_savings_rate():
     choice = input("Choose your automatic daily savings rate:\n1. Small 10%\n2. Medium 20%\n3. Hardcore 30%\n").strip()
     match choice:
@@ -55,8 +55,6 @@ def schedule_savings_mode(budget_state, new_mode, today=None, new_rate=None):
     budget_state["pending_mode_date"] = (today + timedelta(days=1)).isoformat()
 
 
-# Automatic deduction: no contribution prompt. Use the original daily allowance,
-# excluding carryover. A saved date prevents another debit on the same day.
 def savings_allocation(category_balances, daily_limits, budget_state, today=None):
     if today is None:
         today = budget_today()
@@ -80,8 +78,6 @@ def savings_allocation(category_balances, daily_limits, budget_state, today=None
     return amount
 
 
-# Open each day by applying automatic savings before spending can begin.
-# Reluctant mode still saves leftovers only when the previous day closes.
 def advance_budget_day(category_balances, daily_limits, budget_state, today=None):
     if today is None:
         today = budget_today()
@@ -118,34 +114,237 @@ def advance_budget_day(category_balances, daily_limits, budget_state, today=None
                 daily_limits[category] = min(
                     category_balances[category], daily_limits[category] + release
                 )
-        # The newly released allowance is reduced before the next menu action.
         saved += savings_allocation(category_balances, daily_limits, budget_state, active)
     return saved
 
+def get_amount(prompt, maximum):
+    while True:
+        try:
+            amount = Decimal(input(prompt))
 
-from decimal import Decimal
+            if not amount.is_finite():
+                raise ValueError("Enter a finite number.")
 
-# Values gotten from user input
+            if amount < 0:
+                raise ValueError("Enter a non-negative number.")
+
+            if amount > maximum:
+                raise ValueError(
+                    f"Amount exceeds the available limit of ₦{maximum:,.2f}."
+                )
+
+            return amount
+
+        except InvalidOperation:
+            print("Invalid input. Please enter a valid number.")
+        except ValueError as error:
+            print(error)
+
+
+
 def users_decision():
-    total_allowance_allocated = Decimal(input("Enter your total amount allowance: "))
+
+    (
+        wifi_survey,
+        intensity_survey,
+        allowance_reliability_survey,
+        transportation_rate_survey,
+        medical_coverage_survey
+    ) = recommendation_function()
+
+    total_allowance_allocated = Decimal(
+        input("Enter your total allowance: ")
+    )
+
+    if not total_allowance_allocated.is_finite():
+        raise ValueError("Enter a valid finite allowance.")
+
+    if total_allowance_allocated < 30000:
+        raise ValueError("This recommendation model currently supports allowances of ₦30,000 and above.")
 
     days = int(input("Enter period of usage for this amount: "))
 
     if days <= 0:
-        raise ValueError("Enter a positive number")
-
-    internet_allowance = Decimal(input("Enter amount for Airtime/Data: "))
-    transportation_allowance = Decimal(input("Enter amount for Transportation: "))
-    emergency_reserve_allowance = Decimal(input("Enter amount for Emergency reserve: "))
-
-    return total_allowance_allocated, internet_allowance, transportation_allowance, emergency_reserve_allowance, days
+        raise ValueError("Enter a positive number.")
 
 
+    # INTERNET ALLOCATION
 
+    if total_allowance_allocated < 50000:
+        available_internet_allocation = Decimal("3000")
+        total_internet_allocation = Decimal("5000")
 
+    elif total_allowance_allocated < 100000:
+        available_internet_allocation = Decimal("4000")
+        total_internet_allocation = Decimal("7000")
 
-# Updated independent commitment function
-def commitment_function(total_allowance, internet, transportation, emergency):
+    elif total_allowance_allocated < 150000:
+        available_internet_allocation = Decimal("5000")
+        total_internet_allocation = Decimal("8000")
+
+    elif total_allowance_allocated < 200000:
+        available_internet_allocation = Decimal("6000")
+        total_internet_allocation = Decimal("10000")
+
+    else:
+        available_internet_allocation = Decimal("7000")
+        total_internet_allocation = Decimal("12000")
+
+    # Adjust according to internet availability and usage.
+
+    if not wifi_survey:
+        if intensity_survey == 1.0:
+            available_internet_allocation += Decimal("1000")
+            total_internet_allocation += Decimal("2000")
+
+        elif intensity_survey == 0.6:
+            available_internet_allocation += Decimal("500")
+            total_internet_allocation += Decimal("1000")
+
+    else:
+        if intensity_survey == 1.0:
+            total_internet_allocation += Decimal("500")
+
+        elif intensity_survey == 0.2:
+            available_internet_allocation -= Decimal("500")
+            total_internet_allocation -= Decimal("500")
+
+    # Do not recommend more than the total allowance.
+
+    total_internet_allocation = min(
+        total_internet_allocation,
+        total_allowance_allocated
+    )
+
+    available_internet_allocation = min(
+        available_internet_allocation,
+        total_internet_allocation
+    )
+
+    print("\n--- INTERNET RECOMMENDATION ---")
+    print(
+        f"Recommended: ₦{available_internet_allocation:,.2f}"
+    )
+    print(
+        f"Maximum suggested: ₦{total_internet_allocation:,.2f}"
+    )
+
+    internet_allowance = get_amount(
+        "Enter amount for Airtime/Data: ",
+        total_internet_allocation
+    )
+
+    # TRANSPORTATION ALLOCATION
+
+    transportation_allowance_recommended = (
+        total_allowance_allocated
+        * Decimal(str(transportation_rate_survey))
+    )
+
+    transportation_allowance_maximum = (
+        transportation_allowance_recommended * Decimal("1.25")
+    )
+
+    print("\n--- TRANSPORTATION RECOMMENDATION ---")
+    print(
+        f"Recommended: ₦{transportation_allowance_recommended:,.2f}"
+    )
+    print(
+        f"Maximum suggested: ₦{transportation_allowance_maximum:,.2f}"
+    )
+
+    transportation_allowance = get_amount(
+        "Enter amount for Transportation: ",
+        transportation_allowance_maximum
+    )
+
+    # EMERGENCY RESERVE
+
+    emergency_reserve_recommended = (
+        total_allowance_allocated
+        * Decimal(str(allowance_reliability_survey))
+    )
+
+    emergency_reserve_maximum = (
+        emergency_reserve_recommended * Decimal("1.5")
+    )
+
+    print("\n--- EMERGENCY RESERVE RECOMMENDATION ---")
+    print(
+        f"Recommended: ₦{emergency_reserve_recommended:,.2f}"
+    )
+    print(
+        f"Maximum suggested: ₦{emergency_reserve_maximum:,.2f}"
+    )
+
+    emergency_reserve_allowance = get_amount(
+        "Enter amount for Emergency reserve: ",
+        emergency_reserve_maximum
+    )
+
+    # MEDICAL ALLOCATION
+
+    if medical_coverage_survey:
+        medical_allowance_recommended = Decimal("0")
+        medical_allowance_maximum = Decimal("0")
+
+    else:
+        medical_allowance_recommended = (
+            total_allowance_allocated * Decimal("0.05")
+        )
+
+        medical_allowance_maximum = (
+            total_allowance_allocated * Decimal("0.075")
+        )
+
+    print("\n--- MEDICAL RESERVE RECOMMENDATION ---")
+    print(
+        f"Recommended: ₦{medical_allowance_recommended:,.2f}"
+    )
+    print(
+        f"Maximum suggested: ₦{medical_allowance_maximum:,.2f}"
+    )
+
+    medical_allowance = get_amount(
+        "Enter amount for Medical expenses: ",
+        medical_allowance_maximum
+    )
+
+    # FINAL BUDGET VALIDATION
+
+    total_allocated = (
+        internet_allowance
+        + transportation_allowance
+        + emergency_reserve_allowance
+        + medical_allowance
+    )
+
+    if total_allocated > total_allowance_allocated:
+        raise ValueError(
+            f"You have exceeded your allowance by "
+            f"₦{total_allocated - total_allowance_allocated:,.2f}."
+        )
+
+    remaining_balance = total_allowance_allocated - total_allocated
+
+    print("\n--- FINAL ALLOCATION SUMMARY ---")
+    print(f"Total allowance: ₦{total_allowance_allocated:,.2f}")
+    print(f"Internet: ₦{internet_allowance:,.2f}")
+    print(f"Transportation: ₦{transportation_allowance:,.2f}")
+    print(f"Emergency: ₦{emergency_reserve_allowance:,.2f}")
+    print(f"Medical: ₦{medical_allowance:,.2f}")
+    print(f"Remaining balance: ₦{remaining_balance:,.2f}")
+
+    return (
+        total_allowance_allocated,
+        internet_allowance,
+        transportation_allowance,
+        emergency_reserve_allowance,
+        medical_allowance,
+        remaining_balance,
+        days
+    )
+def commitment_function(total_allowance, internet, transportation, emergency, medical):
             total_allowance_received = Decimal(total_allowance)
             if not total_allowance_received.is_finite():
                 raise ValueError("Enter a finite number")
@@ -155,15 +354,16 @@ def commitment_function(total_allowance, internet, transportation, emergency):
             internet_allocation = Decimal(internet)
             transportation_allocation = Decimal(transportation)
             emergency_reserve_allocation = Decimal(emergency)
+            medical_allocation = Decimal(medical)
 
-            if not internet_allocation.is_finite() or not transportation_allocation.is_finite() or not emergency_reserve_allocation.is_finite():
+            if not internet_allocation.is_finite() or not transportation_allocation.is_finite() or not emergency_reserve_allocation.is_finite() or not medical_allocation.is_finite():
                 raise ValueError("Enter a finite number")
 
-            if internet_allocation < 0 or transportation_allocation < 0 or emergency_reserve_allocation < 0:
+            if internet_allocation < 0 or transportation_allocation < 0 or emergency_reserve_allocation < 0 or medical_allocation < 0:
                 raise ValueError("Enter non-negative numbers")
 
 
-            protected_allowance_commitment = internet_allocation + transportation_allocation + emergency_reserve_allocation
+            protected_allowance_commitment = internet_allocation + transportation_allocation + emergency_reserve_allocation + medical_allocation
             if protected_allowance_commitment > total_allowance_received:
                 raise ValueError(f"Commitemnts greater than available balance. You are {protected_allowance_commitment - total_allowance_received} short")
             non_protected_allowance = total_allowance_received - protected_allowance_commitment
@@ -171,25 +371,104 @@ def commitment_function(total_allowance, internet, transportation, emergency):
             return non_protected_allowance , protected_allowance_commitment
 
 
-# Allocation function to calculate daily budget based on balance and days
 def allocation_function(balance, days):
     if balance < 0:
         raise ValueError("Balance cannot be negative")
     if days <= 0:
         raise ValueError("Days must be greater than zero")
     feeding_balance = balance / days
-    # FIX: Calculate only; savings is called by the menu after setup.
     return feeding_balance
 
 
-# Record one simulated purchase against the selected category.
-from decimal import Decimal, InvalidOperation
+def recommendation_function():
+
+    wifi_available = input(
+        "Is campus internet available? (Enter 1 for Yes, 2 for No): "
+    )
+
+    match wifi_available:
+        case "1":
+            wifi_available = True
+        case "2":
+            wifi_available = False
+        case _:
+            raise ValueError("Enter 1 for Yes or 2 for No.")
+
+    data_intensity = input(
+        "How intensive is your data use? "
+        "(Enter 'high', 'medium', or 'low'): "
+    ).strip().lower()
+
+    match data_intensity:
+        case "high":
+            data_intensity = 1.0
+        case "medium":
+            data_intensity = 0.6
+        case "low":
+            data_intensity = 0.2
+        case _:
+            raise ValueError("Enter 'high', 'medium', or 'low'.")
+
+    allowance_reliability = input(
+        "How regularly does your allowance arrive on time? "
+        "(Enter 'frequent', 'occasional', or 'rare'): "
+    ).strip().lower()
+
+    match allowance_reliability:
+        case "frequent":
+            allowance_reliability = 0.05
+        case "occasional":
+            allowance_reliability = 0.10
+        case "rare":
+            allowance_reliability = 0.15
+        case _:
+            raise ValueError(
+                "Enter 'frequent', 'occasional', or 'rare'."
+            )
+
+    transportation_rate = input(
+        "How often do you commute? "
+        "(Enter 'frequent', 'occasional', or 'rare'): "
+    ).strip().lower()
+
+    match transportation_rate:
+        case "frequent":
+            transportation_rate = 0.15
+        case "occasional":
+            transportation_rate = 0.10
+        case "rare":
+            transportation_rate = 0.05
+        case _:
+            raise ValueError(
+                "Enter 'frequent', 'occasional', or 'rare'."
+            )
+
+    medical_coverage = input(
+        "Are medical costs covered by family, insurance, school, "
+        "or another source? (Enter 'yes' or 'no'): "
+    ).strip().lower()
+
+    match medical_coverage:
+        case "yes":
+            medical_coverage = True
+        case "no":
+            medical_coverage = False
+        case _:
+            raise ValueError("Enter 'yes' or 'no'.")
+
+    return (
+        wifi_available,
+        data_intensity,
+        allowance_reliability,
+        transportation_rate,
+        medical_coverage
+    )
 
 
 def spending_function(category_balances, daily_limits, budget_state=None):
     choice = input(
         "What kind of purchase do you want to make?\n"
-        "1. Airtime/Data\n2. Transportation\n3. Feeding\n4. Cancel\n"
+        "1. Airtime/Data\n2. Transportation\n3. Feeding\n \n4.Medical \n5.Cancel\n"
     ).strip()
 
     match choice:
@@ -200,30 +479,43 @@ def spending_function(category_balances, daily_limits, budget_state=None):
         case "3":
             category = "feeding"
         case "4":
+            category =  "medical"
+        case "5":
             return None
         case _:
-            raise ValueError("Choose 1, 2, 3, or 4.")
+            raise ValueError("Choose 1, 2, 3, 4, or 5.")
 
     category_balance = category_balances[category]
-    daily_remaining = daily_limits[category]
+
     if not category_balance.is_finite() or category_balance < 0:
         raise ValueError("Category balance must be finite and non-negative.")
-    if not daily_remaining.is_finite() or daily_remaining < 0:
-        raise ValueError("Daily limit must be finite and non-negative.")
 
-    maximum_purchase = min(category_balance, daily_remaining)
+    if category == "medical":
+        maximum_purchase = category_balance
+        print(f"Available in medical reserve: NGN {maximum_purchase:,.2f}")
+
+    else:
+        daily_remaining = daily_limits[category]
+
+        if not daily_remaining.is_finite() or daily_remaining < 0:
+            raise ValueError("Daily limit must be finite and non-negative.")
+
+        maximum_purchase = min(category_balance, daily_remaining)
+        print(f"Available for {category} today: NGN {maximum_purchase:,.2f}")
     if maximum_purchase == 0:
         raise ValueError("No funds are available for this category today.")
 
-    print(f"Available for {category} today: NGN {maximum_purchase:,.2f}")
     amount = Decimal(input("Enter the purchase amount in NGN: "))
     if budget_state is not None:
         advance_budget_day(category_balances, daily_limits, budget_state)
         if budget_state["remaining_days"] <= 0:
             raise ValueError("The allowance period has ended.")
         category_balance = category_balances[category]
-        daily_remaining = daily_limits[category]
-        maximum_purchase = min(category_balance, daily_remaining)
+        if category == "medical":
+            maximum_purchase = category_balance
+        else:
+            daily_remaining = daily_limits[category]
+            maximum_purchase = min(category_balance, daily_remaining)
     if not amount.is_finite():
         raise ValueError("Enter a finite purchase amount.")
     if amount <= 0:
@@ -235,9 +527,13 @@ def spending_function(category_balances, daily_limits, budget_state=None):
 
     # Calculate both results before updating either balance.
     remaining_category_balance = category_balance - amount
-    remaining_daily_limit = daily_remaining - amount
     category_balances[category] = remaining_category_balance
-    daily_limits[category] = remaining_daily_limit
+
+    if category == "medical":
+        remaining_daily_limit = None
+    else:
+        remaining_daily_limit = daily_remaining - amount
+        daily_limits[category] = remaining_daily_limit
 
     return {
         "category": category,
@@ -246,9 +542,6 @@ def spending_function(category_balances, daily_limits, budget_state=None):
         "remaining_daily_limit": remaining_daily_limit,
 
     }
-
-
-from decimal import Decimal, InvalidOperation, ROUND_DOWN
 
 
 def user_menu(category_balances=None, daily_limits=None, budget_state=None):
@@ -260,15 +553,25 @@ def user_menu(category_balances=None, daily_limits=None, budget_state=None):
         raise ValueError("A resumed savings budget requires its saved budget state.")
     while category_balances is None:
         try:
-            allowance, internet, transport, emergency, days = users_decision()
-            balance, expenditure_balance = commitment_function(allowance, internet, transport, emergency)
+            (
+                allowance,
+                internet,
+                transport,
+                emergency,
+                medical,
+                remaining_balance,
+                days
+            ) = users_decision()
+            balance, expenditure_balance = commitment_function(
+                    allowance, internet, transport, emergency, medical
+                )
             mode = choose_savings_mode()
             rate = None
             if mode == "non_reluctant":
                 rate = choose_savings_rate()
             category_balances = {
                 "feeding": balance, "internet": internet, "transport": transport,
-                "emergency": emergency, "savings": Decimal("0"),
+                "emergency": emergency, "medical": medical, "savings": Decimal("0"),
             }
             daily_limits = {}
             for category in ("feeding", "internet", "transport"):
@@ -344,13 +647,6 @@ def user_menu(category_balances=None, daily_limits=None, budget_state=None):
         except (ValueError, InvalidOperation) as error:
             print(error)
 
-
-import json
-from datetime import date, timedelta
-from pathlib import Path
-from decimal import Decimal, InvalidOperation
-
-
 def save_balances(category_balances, daily_limits, file_path="saved_balance.json", budget_state=None):
     user = {"ID": "1", "date": budget_today().isoformat(), "finances": {}, "daily_limits": {}}
     for category, amount in category_balances.items():
@@ -384,8 +680,8 @@ def load_balances(file_path="saved_balance.json", budget_state=None):
         raise ValueError("Saved budget date is in the future.")
     category_balances = {}
     daily_limits = {}
-    for category in ("feeding", "internet", "transport", "emergency", "savings"):
-        if category == "savings":
+    for category in ("feeding", "internet", "transport", "emergency", "savings", "medical"):
+        if category in ("savings", "medical"):
             raw = user["finances"].get(category, "0")
         else:
             raw = user["finances"][category]
@@ -454,7 +750,6 @@ def load_balances(file_path="saved_balance.json", budget_state=None):
     return category_balances, daily_limits
 
 
-# FIX: Pass saved budget state through the menu and save it with the balances.
 def saved_budget_menu(file_path="saved_balance.json"):
     while True:
         choice = input("\n1. New budget (replaces save after session)\n2. Resume budget\n3. Exit\n").strip()
@@ -488,6 +783,7 @@ def saved_budget_menu(file_path="saved_balance.json"):
                     case _:
                         continue
         return category_balances, daily_limits
+
 
 
 def allowance_allocation():
