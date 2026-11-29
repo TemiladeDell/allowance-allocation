@@ -1,0 +1,34 @@
+{
+    "ID": "1",
+    "date": "2026-11-29",
+    "finances": {
+        "feeding": "72696.43",
+        "internet": "5000",
+        "transport": "5000",
+        "emergency": "15000",
+        "medical": "0",
+        "savings": "803.57"
+    },
+    "daily_limits": {
+        "feeding": "375.00",
+        "internet": "178.57",
+        "transport": "178.57"
+    },
+    "budget_state": {
+        "active_date": "2026-11-29",
+        "remaining_days": 28,
+        "original_daily_limits": {
+            "feeding": "2678.57",
+            "internet": "178.57",
+            "transport": "178.57"
+        },
+        "savings_mode": "non_reluctant",
+        "pending_savings_mode": null,
+        "pending_mode_date": null,
+        "savings_rate": "0.30",
+        "pending_savings_rate": null,
+        "last_savings_date": "2026-11-29",
+        "last_closed_date": null,
+        "savings_rule_version": 2
+    }
+}
