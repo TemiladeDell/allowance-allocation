@@ -8,7 +8,7 @@ This project explores how students can make a limited allowance last until their
 
 `app.py` is the beginning of the local Streamlit interface for Student Mode. It currently presents an allowance-and-days setup form and confirms the submitted values in the browser. It is intentionally separate from the budgeting calculations while the interface is developed step by step; the next interface milestone is to pass its inputs to the reusable functions in `allocation.py`.
 
-The notebook is currently ahead of `allocation.py` and `app.py` for profile-based category recommendations and medical-reserve handling. These newer notebook rules will be synchronized into the runnable script only after their complete flows have been checked.
+The notebook records the development process, while `allocation.py` now contains the checked profile-based recommendation and medical-reserve logic. `app.py` remains at the early setup-form stage and does not yet call the updated model.
 
 The notebook and Python script both include savings modes and day advancement. Non-reluctant savings now deducts automatically when a day's feeding allowance is released, including the first day. The student selects a rate during setup; the saved rate applies to later releases.
 
@@ -49,11 +49,11 @@ Saving currently happens when the budget menu exits. A new budget replaces the e
 
 ### Profile-based recommendations and medical reserves
 
-The notebook now asks about Wi-Fi access, data-use intensity, allowance reliability, commute frequency, and medical-cost coverage before setting up a budget. It uses those answers and allowance bands to recommend internet, transport, emergency, and medical allocations. The current figures are prototype planning assumptions, not live telecom tariffs or financial advice.
+The notebook and `allocation.py` ask about Wi-Fi access, data-use intensity, allowance reliability, commute frequency, and medical-cost coverage before setting up a budget. They use those answers and allowance bands to recommend internet, transport, emergency, and medical allocations. The current figures are prototype planning assumptions, not live telecom tariffs or financial advice.
 
 Internet recommendations use a base allowance-band estimate and adjust it for Wi-Fi availability and data intensity. Students can choose an amount up to the displayed maximum, while input validation prevents an amount above that ceiling. Transport, emergency, and medical recommendations similarly show a recommended amount and a controlled maximum.
 
-Medical money is a protected category balance. It is not released as a daily limit: a student may record an eligible medical purchase up to the full remaining medical reserve in one transaction. It is saved in JSON as `medical`; older saves that lack this field load it as zero. Medical spending is currently implemented in the notebook only.
+Medical money is a protected category balance. It is not released as a daily limit: a student may record an eligible medical purchase up to the full remaining medical reserve in one transaction. It is saved in JSON as `medical`; older saves that lack this field load it as zero. This behaviour is implemented in the notebook and runnable script; Streamlit integration remains pending.
 
 ## Savings and day advancement
 
@@ -127,7 +127,7 @@ On 25 November 2026, all 56 checks passed for the automatic-savings correction a
 
 On 25 November 2026, all 23 checks passed against the saved notebook executed in a fresh namespace. They covered all three voluntary rates, duplicate contributions, cancellation and invalid choices, insufficient funds, the original daily percentage base, reluctant day closing, carryover, scheduled mode changes, missed days, final-day handling, backward dates, invalid purchases, complete menu sessions, save/resume, next-day resumption, missing and corrupt files, and legacy balances. Simulated inputs, explicit dates, and temporary files were used. The personal balance-guide Markdown cell was removed before testing and publishing.
 
-On 29 November 2026, the updated notebook parsed successfully. Checks confirmed that a full medical-reserve purchase reduces only the medical balance, leaves daily limits unchanged, and preserves normal daily-limit behaviour for a feeding purchase. JSON checks confirmed that a medical-enabled budget resumes correctly and an older save without `medical` loads the category as zero.
+On 29 November 2026, the synchronized notebook and `allocation.py` model parsed successfully. Checks confirmed that a full medical-reserve purchase reduces only the medical balance, leaves daily limits unchanged, and preserves normal daily-limit behaviour for a feeding purchase. JSON checks confirmed that a medical-enabled budget resumes correctly and an older save without `medical` loads the category as zero. A simulated setup also confirmed that the profile questions create the expected medical category and daily limits.
 
 The earlier Python migration was checked against its matching notebook milestone using simulated new-budget and resumed-budget sessions. The checks compared prompts, outputs, and saved balances, including a rejected repeat purchase. Additional checks covered import behavior and invalid save files.
 
@@ -162,11 +162,11 @@ Starter research question: How does a priority-based allocation rule compare wit
 | 2026-11-25 | Added notebook savings modes, once-per-day voluntary contributions, carryover, scheduled mode changes, day advancement, and persistent savings state. Removed the personal Markdown guide and pushed commit `66fe44d` after all 23 checks passed. | Migrate and verify the savings milestone in the Python program. |
 | 2026-11-25 | Corrected non-reluctant savings to deduct automatically at each daily release, including setup. Stored rates and processing dates, removed the manual contribution action, and synchronized the notebook and Python program. | Continue testing complete allowance periods before the demonstration interface. |
 | 2026-11-28 | Added `app.py`, the first local Streamlit interface for Student Mode. It collects an allowance and allowance period in a submitted browser form. | Connect the setup form to the reusable commitment and allocation functions. |
-| 2026-11-29 | Added notebook profile questions and controlled recommendations for internet, transport, emergency, and medical funds. Added a protected medical balance that can be spent as a full reserve without a daily limit, then verified its purchase and save/resume behaviour. | Synchronize the verified notebook rules into `allocation.py`. |
+| 2026-11-29 | Added profile questions and controlled recommendations for internet, transport, emergency, and medical funds. Added a protected medical balance that can be spent as a full reserve without a daily limit, verified its purchase and save/resume behaviour, and synchronized the runnable `allocation.py` model. | Connect the Streamlit setup form to the reusable recommendation and allocation functions. |
 
 ## Planned development
 
-Next, synchronize the verified notebook recommendation and medical-reserve rules into `allocation.py`, then connect the Streamlit setup form to those reusable functions. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is a later research direction. Functions remain together while these responsibilities develop.
+Next, connect the Streamlit setup form to the reusable recommendation and allocation functions. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is a later research direction. Functions remain together while these responsibilities develop.
 
 ## GitHub workflow
 
