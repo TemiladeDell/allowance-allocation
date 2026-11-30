@@ -1,4 +1,5 @@
 import streamlit as st
+from allocation import calculate_recommendations
 
 st.set_page_config(
     page_title="Student Mode",
@@ -13,7 +14,7 @@ st.caption(
 
 left_space, survey_area, right_space = st.columns([1, 2, 1])
 
-st.header("Welcome to Student Mode! Input your monthly allowance.")
+
 
 st.session_state.setdefault("survey_step", 0)
 st.session_state.setdefault("survey_answers", {})
@@ -65,7 +66,7 @@ if st.session_state.survey_step < 5:
                     st.rerun()
 
             elif st.session_state.survey_step == 2:
-                allowance_reliability_options = ["Frequent", "Occassional", "Rare"]
+                allowance_reliability_options = ["Frequent", "Occasional", "Rare"]
 
                 st.markdown(
                     "How regularly does your allowance arrive on time? ",
@@ -85,7 +86,7 @@ if st.session_state.survey_step < 5:
                     st.rerun()
 
             elif st.session_state.survey_step == 3:
-                transportation_rate_options = ["Frequent", "Occassional", "Rare"]
+                transportation_rate_options = ["Frequent", "Occasional", "Rare"]
 
                 st.markdown(
                     "How often do you commute? ",
@@ -126,29 +127,36 @@ if st.session_state.survey_step < 5:
                 
 
 
-
-        
-
-with st.form("allowance_form"):
-    allowance = st.number_input("Enter your monthly allowance: ", 
-                min_value=0, 
-                step=1, 
-                key="allowance", 
-                placeholder="Enter your allowance here")
-    days = st.number_input(
-                "How many days should this allowance last?",
-                min_value=1,
-                step=1,
-                key="days",
-                placeholder="For example: 31",
-                )
-    submitted = st.form_submit_button("Submit") 
-
-
-
-daily_allowance = allowance / days if days > 0 else 0
-
-if submitted:
-    st.success(f"Your monthly allowance is: ₦{allowance:,.2f}")
-    st.info(f"This allowance will last for {days} days.")
-    st.info(f"Your daily allowance is: ₦{daily_allowance:,.2f}")
+if st.session_state.survey_step == 5:
+    with st.form("allowance_form"):
+        allowance = st.number_input("Enter your monthly allowance: ", 
+                    min_value=0, 
+                    step=1, 
+                    key="allowance", 
+                    placeholder="Enter your allowance here")
+        days = st.number_input(
+                    "How many days should this allowance last?",
+                    min_value=1,
+                    step=1,
+                    key="days",
+                    placeholder="For example: 31",
+                    )
+        submitted = st.form_submit_button("Submit") 
+    daily_allowance = allowance / days if days > 0 else 0 
+    if submitted:
+        (
+            wifi_available,
+            data_intensity_rate,
+            reliability_rate,
+            transport_rate,
+            medical_covered
+        ) = calculate_recommendations(
+        st.session_state.survey_answers["wifi_available"],
+        st.session_state.survey_answers["data_intensity"],
+        st.session_state.survey_answers["allowance_answer"],
+        st.session_state.survey_answers["transport_answer"],
+        st.session_state.survey_answers["medical_answer"]
+        )
+        st.success(f"Your monthly allowance is: ₦{allowance:,.2f}")
+        st.info(f"This allowance will last for {days} days.")
+        st.info(f"Your daily allowance is: ₦{daily_allowance:,.2f}")

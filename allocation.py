@@ -785,6 +785,68 @@ def saved_budget_menu(file_path="saved_balance.json"):
         return category_balances, daily_limits
 
 
+def calculate_recommendations(  wifi_available, data_intensity, allowance_reliability, transportation_rate, medical_coverage):
+        match wifi_available.lower():
+            case "yes":
+                wifi_available = True
+            case "no":
+                wifi_available = False
+            case _:
+                raise ValueError("Enter  Yes or No.")
+    
+        match data_intensity.lower():
+            case "high":
+                data_intensity = 1.0
+            case "medium":
+                data_intensity = 0.6
+            case "low":
+                data_intensity = 0.2
+            case _:
+                raise ValueError("Enter 'high', 'medium', or 'low'.")
+    
+
+        match allowance_reliability.lower():
+            case "frequent":
+                allowance_reliability = 0.05
+            case "occasional":
+                allowance_reliability = 0.10
+            case "rare":
+                allowance_reliability = 0.15
+            case _:
+                raise ValueError(
+                    "Enter 'frequent', 'occasional', or 'rare'."
+                )
+    
+    
+        match transportation_rate.lower():
+            case "frequent":
+                transportation_rate = 0.15
+            case "occasional":
+                transportation_rate = 0.10
+            case "rare":
+                transportation_rate = 0.05
+            case _:
+                raise ValueError(
+                    "Enter 'frequent', 'occasional', or 'rare'."
+                )
+    
+    
+        match medical_coverage.lower():
+            case "yes":
+                medical_coverage = True
+            case "no":
+                medical_coverage = False
+            case _:
+                raise ValueError("Enter 'yes' or 'no'.")
+    
+        return (
+            wifi_available,
+            data_intensity,
+            allowance_reliability,
+            transportation_rate,
+            medical_coverage
+        )
+
 
 def allowance_allocation():
     """Start the interactive budget menu."""
@@ -793,3 +855,4 @@ def allowance_allocation():
 
 if __name__ == "__main__":
     allowance_allocation()
+
