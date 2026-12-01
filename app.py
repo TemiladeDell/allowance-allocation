@@ -1,5 +1,5 @@
 import streamlit as st
-from allocation import calculate_recommendations
+from allocation import calculate_recommendations, recommendation_limits
 
 st.set_page_config(
     page_title="Student Mode",
@@ -160,3 +160,128 @@ if st.session_state.survey_step == 5:
         st.success(f"Your monthly allowance is: ₦{allowance:,.2f}")
         st.info(f"This allowance will last for {days} days.")
         st.info(f"Your daily allowance is: ₦{daily_allowance:,.2f}")
+        st.session_state["recommendations"] = recommendation_limits(
+            allowance,
+            wifi_available,
+            data_intensity_rate,
+            reliability_rate,
+            transport_rate,
+            medical_covered
+        )
+        st.session_state["total_allowance"] = allowance
+        st.session_state["budget_days"] = days
+        st.session_state.survey_step += 1
+
+
+if st.session_state.survey_step == 6:
+    with survey_area:
+        st.subheader("Internet allocation", text_alignment="center")
+
+        internet_recommendation = (
+            st.session_state["recommendations"]["internet"]
+        )
+
+        st.info(
+            f"Recommended: ₦{internet_recommendation['recommended']:,.2f}\n\n"
+            f"Maximum: ₦{internet_recommendation['maximum']:,.2f}"
+        )
+        internet_allocation = st.number_input(
+            "How much do you want to allocate for internet?",
+            min_value=0.0,
+            max_value=float(internet_recommendation["maximum"]),
+            value=float(internet_recommendation["recommended"]),
+            step=500.0,
+            key="internet_allocation"
+        )
+        if st.button("Continue to transport", width="stretch"):
+            st.session_state["selected_allocations"] = {
+                "internet": internet_allocation
+            }
+            st.session_state["survey_step"] = 7
+            st.rerun()
+if st.session_state.survey_step == 7:
+    with survey_area:
+        st.subheader("Transport allocation", text_alignment="center")
+
+        transport_recommendation = (
+            st.session_state["recommendations"]["transport"]
+        )
+
+        st.info(
+            f"Recommended: ₦{transport_recommendation['recommended']:,.2f}\n\n"
+            f"Maximum: ₦{transport_recommendation['maximum']:,.2f}"
+        )
+
+        transport_allocation = st.number_input(
+            "How much do you want to allocate for transport?",
+            min_value=0.0,
+            max_value=float(transport_recommendation["maximum"]),
+            value=float(transport_recommendation["recommended"]),
+            step=500.0,
+            key="transport_allocation"
+        )
+
+        if st.button("Continue to emergency funds", width="stretch"):
+            st.session_state["selected_allocations"]["transport"] = (
+                transport_allocation
+            )
+            st.session_state["survey_step"] = 8
+            st.rerun()
+
+if st.session_state.survey_step == 8:
+    with survey_area:
+        st.subheader("Emergency reserve", text_alignment="center")
+
+        emergency_recommendation = (
+            st.session_state["recommendations"]["emergency"]
+        )
+
+        st.info(
+            f"Recommended: ₦{emergency_recommendation['recommended']:,.2f}\n\n"
+            f"Maximum: ₦{emergency_recommendation['maximum']:,.2f}"
+        )
+
+        emergency_allocation = st.number_input(
+            "How much do you want to reserve for emergencies?",
+            min_value=0.0,
+            max_value=float(emergency_recommendation["maximum"]),
+            value=float(emergency_recommendation["recommended"]),
+            step=500.0,
+            key="emergency_allocation"
+        )
+
+        if st.button("Continue to medical reserve", width="stretch"):
+            st.session_state["selected_allocations"]["emergency"] = (
+                emergency_allocation
+            )
+            st.session_state["survey_step"] = 9
+            st.rerun()
+
+if st.session_state.survey_step == 9:
+    with survey_area:
+        st.subheader("Medical reserve", text_alignment="center")
+
+        medical_recommendation = (
+            st.session_state["recommendations"]["medical"]
+        )
+
+        st.info(
+            f"Recommended: ₦{medical_recommendation['recommended']:,.2f}\n\n"
+            f"Maximum: ₦{medical_recommendation['maximum']:,.2f}"
+        )
+
+        medical_allocation = st.number_input(
+            "How much do you want to reserve for medical needs?",
+            min_value=0.0,
+            max_value=float(medical_recommendation["maximum"]),
+            value=float(medical_recommendation["recommended"]),
+            step=500.0,
+            key="medical_allocation"
+        )
+
+        if st.button("View my budget", width="stretch"):
+            st.session_state["selected_allocations"]["medical"] = (
+                medical_allocation
+            )
+            st.session_state["survey_step"] = 10
+            st.rerun()

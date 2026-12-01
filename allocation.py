@@ -847,6 +847,108 @@ def calculate_recommendations(  wifi_available, data_intensity, allowance_reliab
             medical_coverage
         )
 
+def recommendation_limits( total_allowance, wifi_available, data_intensity_rate, reliability_rate, transport_rate, medical_covered):
+    total_allowance = Decimal(str(total_allowance))
+    
+    if total_allowance < Decimal("30000"):
+        internet_recommended = Decimal("2000")
+        internet_maximum = Decimal("3000")
+
+    # Internet recommendation
+    elif total_allowance < Decimal("50000"):
+        internet_recommended = Decimal("3000")
+        internet_maximum = Decimal("5000")
+    elif total_allowance < Decimal("100000"):
+        internet_recommended = Decimal("4000")
+        internet_maximum = Decimal("7000")
+
+    elif total_allowance < Decimal("150000"):
+        internet_recommended = Decimal("5000")
+        internet_maximum = Decimal("8000")
+
+    elif total_allowance < Decimal("200000"):
+        internet_recommended = Decimal("6000")
+        internet_maximum = Decimal("10000")
+    else:
+        internet_recommended = Decimal("7000")
+        internet_maximum = Decimal("12000")
+
+    # Adjust internet recommendation using Wi-Fi access and data intensity.
+    if not wifi_available:
+        if data_intensity_rate == 1.0:
+            internet_recommended += Decimal("1000")
+            internet_maximum += Decimal("2000")
+
+        elif data_intensity_rate == 0.6:
+            internet_recommended += Decimal("500")
+            internet_maximum += Decimal("1000")
+
+    else:
+        if data_intensity_rate == 1.0:
+            internet_recommended -= Decimal("500")
+            internet_maximum -= Decimal("500")
+
+        elif data_intensity_rate == 0.6:
+            internet_recommended -= Decimal("1000")
+            internet_maximum -= Decimal("1000")
+
+        elif data_intensity_rate == 0.2:
+            internet_recommended -= Decimal("1500")
+            internet_maximum -= Decimal("1500")
+
+    internet_maximum = min(internet_maximum, total_allowance)
+    internet_recommended = min(internet_recommended, internet_maximum)
+
+    # Transportation recommendation
+    transport_recommended = (
+        total_allowance * Decimal(str(transport_rate))
+    )
+
+    transport_maximum = (
+        transport_recommended * Decimal("1.25")
+    )
+
+    # Emergency-reserve recommendation
+    emergency_recommended = (
+        total_allowance * Decimal(str(reliability_rate))
+    )
+
+    emergency_maximum = (
+        emergency_recommended * Decimal("1.5")
+    )
+
+    # Medical-reserve recommendation
+    if medical_covered:
+        medical_recommended = Decimal("0")
+        medical_maximum = Decimal("0")
+
+    else:
+        medical_recommended = (
+            total_allowance * Decimal("0.05")
+        )
+
+        medical_maximum = (
+            total_allowance * Decimal("0.075")
+        )
+
+    return {
+        "internet": {
+            "recommended": internet_recommended,
+            "maximum": internet_maximum
+        },
+        "transport": {
+            "recommended": transport_recommended,
+            "maximum": transport_maximum
+        },
+        "emergency": {
+            "recommended": emergency_recommended,
+            "maximum": emergency_maximum
+        },
+        "medical": {
+            "recommended": medical_recommended,
+            "maximum": medical_maximum
+        }
+    }
 
 def allowance_allocation():
     """Start the interactive budget menu."""
