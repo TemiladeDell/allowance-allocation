@@ -174,6 +174,7 @@ if st.session_state.survey_step == 5:
         st.session_state["total_allowance"] = allowance
         st.session_state["budget_days"] = days
         st.session_state.survey_step += 1
+        st.rerun()
 
 
 if st.session_state.survey_step == 6:
