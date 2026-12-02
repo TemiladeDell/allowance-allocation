@@ -6,9 +6,9 @@ This project explores how students can make a limited allowance last until their
 
 `allocation.py` is the runnable Python prototype. On 24 November 2026, the active budgeting and spending logic developed in `allowance_allocation_jupyter_notebook.ipynb` was moved into this file. The notebook remains the testing ground for experiments and model development. The original airtime-flow code is preserved in Git history.
 
-`app.py` is the local Streamlit interface for Student Mode. It now guides a student through five profile questions—Wi-Fi access, data-use intensity, allowance reliability, commute frequency, and medical-cost coverage—before collecting the allowance and budget period. Answers are kept in Streamlit Session State during the browser session.
+`app.py` is the local Streamlit interface for Student Mode. It guides a student through five profile questions—Wi-Fi access, data-use intensity, allowance reliability, commute frequency, and medical-cost coverage—before collecting the allowance and budget period. It then presents controlled allocation screens for internet, transport, emergency, and medical funds, followed by a calculated budget summary. Answers and in-progress selections are kept in Streamlit Session State during the browser session.
 
-The notebook records the development process, while `allocation.py` contains the runnable budgeting model. The Streamlit form imports its reusable `calculate_recommendations()` helper to convert the saved survey answers into the model's Boolean and rate inputs. The interface has not yet generated the monetary category recommendations, created a budget, or connected spending and JSON persistence.
+The notebook records the development process, while `allocation.py` contains the runnable budgeting model. Streamlit imports reusable helpers that convert profile answers, calculate category recommendation limits, validate final commitments, and calculate the daily feeding budget. The interface does not yet persist a budget, process spending, savings, or date advancement; those actions remain in the terminal prototype.
 
 The notebook and Python script both include savings modes and day advancement. Non-reluctant savings now deducts automatically when a day's feeding allowance is released, including the first day. The student selects a rate during setup; the saved rate applies to later releases.
 
@@ -54,7 +54,7 @@ The notebook and `allocation.py` ask about Wi-Fi access, data-use intensity, all
 
 Internet recommendations use a base allowance-band estimate and adjust it for Wi-Fi availability and data intensity. Students can choose an amount up to the displayed maximum, while input validation prevents an amount above that ceiling. Transport, emergency, and medical recommendations similarly show a recommended amount and a controlled maximum.
 
-Medical money is a protected category balance. It is not released as a daily limit: a student may record an eligible medical purchase up to the full remaining medical reserve in one transaction. It is saved in JSON as `medical`; older saves that lack this field load it as zero. This behaviour is implemented in the notebook and runnable script; the Streamlit allocation and spending screens remain pending.
+Medical money is a protected category balance. It is not released as a daily limit: a student may record an eligible medical purchase up to the full remaining medical reserve in one transaction. It is saved in JSON as `medical`; older saves that lack this field load it as zero. This behaviour is implemented in the notebook and runnable script. Streamlit now collects a controlled medical allocation, but its spending screen remains pending.
 
 ## Savings and day advancement
 
@@ -106,7 +106,7 @@ Then start the local interface:
 python -m streamlit run app.py
 ```
 
-Streamlit opens the prototype in a local browser page. The current interface first collects five profile answers in a step-by-step survey, then collects the monthly allowance and allowance period. On submission, it calls the reusable survey-conversion helper from `allocation.py`. It does not yet generate category amounts, create, save, or modify a budget; those actions remain in the terminal prototype while the next allocation screens are developed.
+Streamlit opens the prototype in a local browser page. The interface first collects five profile answers in a step-by-step survey, then collects the monthly allowance and allowance period. It calculates recommendation and maximum limits, lets the student choose controlled internet, transport, emergency, and medical allocations, and shows the resulting protected total, feeding balance, and daily feeding budget. Values exist only for the current browser session; saving, spending, savings, and day advancement remain in the terminal prototype.
 
 For notebook experiments, use the following workflow.
 
@@ -165,10 +165,11 @@ Starter research question: How does a priority-based allocation rule compare wit
 | 2026-11-28 | Added `app.py`, the first local Streamlit interface for Student Mode. It collects an allowance and allowance period in a submitted browser form. | Connect the setup form to the reusable commitment and allocation functions. |
 | 2026-11-29 | Added profile questions and controlled recommendations for internet, transport, emergency, and medical funds. Added a protected medical balance that can be spent as a full reserve without a daily limit, verified its purchase and save/resume behaviour, and synchronized the runnable `allocation.py` model. | Connect the Streamlit setup form to the reusable recommendation and allocation functions. |
 | 2026-11-30 | Added a five-step Streamlit profile survey, stored answers in Session State, collected allowance details after survey completion, and connected the form to a reusable survey-conversion helper in `allocation.py`. | Build the browser allocation questions and generate the final budget summary. |
+| 2026-12-02 | Added Streamlit allocation screens for internet, transport, emergency, and medical funds. The interface now uses reusable recommendation limits, validates the final commitment set, and displays the protected total, feeding balance, and daily feeding budget. | Connect the completed browser budget to persistent balances and a spending screen. |
 
 ## Planned development
 
-Next, use the saved profile and allowance inputs to generate controlled internet, transport, emergency, and medical allocation questions in Streamlit, then display a final budget summary. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is a later research direction. Functions remain together while these responsibilities develop.
+Next, connect the completed Streamlit budget to persistent category balances and a browser spending screen. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is a later research direction. Functions remain together while these responsibilities develop.
 
 ## GitHub workflow
 
