@@ -1,6 +1,10 @@
 import streamlit as st
-from allocation import calculate_recommendations, recommendation_limits
-
+from allocation import (
+    calculate_recommendations,
+    recommendation_limits,
+    commitment_function,
+    allocation_function
+)
 st.set_page_config(
     page_title="Student Mode",
     page_icon=":material/account_balance_wallet:",
@@ -159,7 +163,6 @@ if st.session_state.survey_step == 5:
         )
         st.success(f"Your monthly allowance is: ₦{allowance:,.2f}")
         st.info(f"This allowance will last for {days} days.")
-        st.info(f"Your daily allowance is: ₦{daily_allowance:,.2f}")
         st.session_state["recommendations"] = recommendation_limits(
             allowance,
             wifi_available,
@@ -285,3 +288,34 @@ if st.session_state.survey_step == 9:
             )
             st.session_state["survey_step"] = 10
             st.rerun()
+
+if st.session_state.survey_step == 10:
+    with survey_area:
+        st.subheader("Your budget summary", text_alignment="center")
+
+        selected = st.session_state["selected_allocations"]
+
+        feeding_balance, protected_total = commitment_function(
+            st.session_state["total_allowance"],
+            selected["internet"],
+            selected["transport"],
+            selected["emergency"],
+            selected["medical"]
+        )
+
+        daily_feeding_budget = allocation_function(
+            feeding_balance,
+            st.session_state["budget_days"]
+        )
+        st.success("Your budget has been created.")
+
+        st.write(
+            f"Total allowance: ₦{st.session_state['total_allowance']:,.2f}"
+        )
+        st.write(f"Internet: ₦{selected['internet']:,.2f}")
+        st.write(f"Transport: ₦{selected['transport']:,.2f}")
+        st.write(f"Emergency reserve: ₦{selected['emergency']:,.2f}")
+        st.write(f"Medical reserve: ₦{selected['medical']:,.2f}")
+        st.write(f"Protected total: ₦{protected_total:,.2f}")
+        st.write(f"Feeding balance: ₦{feeding_balance:,.2f}")
+        st.write(f"Daily feeding budget: ₦{daily_feeding_budget:,.2f}")
