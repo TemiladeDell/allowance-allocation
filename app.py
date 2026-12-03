@@ -296,18 +296,24 @@ if st.session_state.survey_step == 10:
 
         selected = st.session_state["selected_allocations"]
 
-        feeding_balance, protected_total = commitment_function(
-            st.session_state["total_allowance"],
-            selected["internet"],
-            selected["transport"],
-            selected["emergency"],
-            selected["medical"]
-        )
+        try:
+            feeding_balance, protected_total = commitment_function(
+                st.session_state["total_allowance"],
+                selected["internet"],
+                selected["transport"],
+                selected["emergency"],
+                selected["medical"]
+            )
 
-        daily_feeding_budget = allocation_function(
-            feeding_balance,
-            st.session_state["budget_days"]
-        )
+            daily_feeding_budget = allocation_function(
+                feeding_balance,
+                st.session_state["budget_days"]
+            )
+
+        except ValueError as error:
+            st.error(error)
+            st.stop()
+
         st.success("Your budget has been created.")
 
         st.write(
