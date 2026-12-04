@@ -106,7 +106,14 @@ Then start the local interface:
 python -m streamlit run app.py
 ```
 
-Streamlit opens the prototype in a local browser page. The interface first collects five profile answers in a step-by-step survey, then collects the monthly allowance and allowance period. It calculates recommendation and maximum limits, lets the student choose controlled internet, transport, emergency, and medical allocations, and shows the resulting protected total, feeding balance, and daily feeding budget. It catches an over-budget allocation and shows an error rather than crashing. Values exist only for the current browser session; saving, spending, savings, and day advancement remain in the terminal prototype.
+Streamlit opens the prototype in a local browser tab. Complete the screens in this order:
+
+1. Answer the five profile questions about Wi-Fi, data use, allowance reliability, transport, and medical cover.
+2. Enter the allowance amount and the number of days it must last.
+3. Review each recommended amount and choose a controlled allocation for internet, transport, emergency, and medical needs.
+4. Read the final budget summary, including the protected total, feeding balance, and daily feeding budget.
+
+The app prevents a category allocation above its displayed maximum. If the combined protected allocations exceed the allowance, it shows an error instead of creating an invalid budget. Current values exist only while the browser session remains open; saving, spending, savings, and day advancement remain available through the terminal prototype rather than the browser interface.
 
 For notebook experiments, use the following workflow.
 
