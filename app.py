@@ -23,6 +23,12 @@ left_space, survey_area, right_space = st.columns([1, 2, 1])
 st.session_state.setdefault("survey_step", 0)
 st.session_state.setdefault("survey_answers", {})
 
+if st.session_state.survey_step >= 6:
+    st.caption(
+        f"Allowance: ₦{st.session_state['total_allowance']:,.2f} "
+        f"for {st.session_state['budget_days']} days"
+    )
+
 if st.session_state.survey_step < 5:
     with survey_area:
         with st.container(border=False):
