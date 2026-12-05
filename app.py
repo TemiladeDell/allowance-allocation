@@ -26,7 +26,8 @@ st.session_state.setdefault("survey_answers", {})
 if st.session_state.survey_step >= 6:
     st.caption(
         f"Allowance: ₦{st.session_state['total_allowance']:,.2f} "
-        f"for {st.session_state['budget_days']} days"
+        f"for {st.session_state['budget_days']} days",
+        text_alignment="center"
     )
 
 if st.session_state.survey_step < 5:
@@ -89,7 +90,7 @@ if st.session_state.survey_step < 5:
                     key= "allowance_answer",
                     label_visibility= "collapsed",
                     width ="stretch"
-                )
+                )   
                 if allowance_answer is not None:
                     st.session_state.survey_answers["allowance_answer"] = allowance_answer
                     st.session_state.survey_step += 1
@@ -332,3 +333,16 @@ if st.session_state.survey_step == 10:
         st.write(f"Protected total: ₦{protected_total:,.2f}")
         st.write(f"Feeding balance: ₦{feeding_balance:,.2f}")
         st.write(f"Daily feeding budget: ₦{daily_feeding_budget:,.2f}")
+        with st.container(horizontal_alignment="center"):
+            if st.button("Select Budget", width="stretch"):
+                st.session_state["survey_step"] = 11
+                st.rerun()
+
+
+if st.session_state.survey_step == 11:
+    with survey_area:
+        st.subheader("Budget selected", text_alignment="center")
+        st.success("Your budget has been successfully selected.")
+        st.write(
+            "You can now use this budget to manage your allowance effectively."
+        )
