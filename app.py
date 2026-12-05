@@ -337,6 +337,13 @@ if st.session_state.survey_step == 10:
             if st.button("Select Budget", width="stretch"):
                 st.session_state["survey_step"] = 11
                 st.rerun()
+            else:
+                st.warning(
+                    "Please review your budget allocations before proceeding."
+                )
+                if st.button("Go back to adjust allocations", width="stretch"):
+                    st.session_state["survey_step"] = 6
+                    st.rerun()
 
 
 if st.session_state.survey_step == 11:
