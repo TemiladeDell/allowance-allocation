@@ -12,6 +12,12 @@ The notebook records the development process, while `allocation.py` contains the
 
 The notebook and Python script both include savings modes and day advancement. Non-reluctant savings now deducts automatically when a day's feeding allowance is released, including the first day. The student selects a rate during setup; the saved rate applies to later releases.
 
+## Database foundation
+
+PostgreSQL integration has begun with `database.py`, which loads connection credentials from a local `.env` file and creates a SQLAlchemy database engine. The `.env` file is ignored by Git and must never be committed. The next database milestone is to complete the ORM models for budgets, category allocations, and transaction history, then save a confirmed Streamlit budget to PostgreSQL.
+
+The intended data model will support the current categories as well as future planned balances, including enjoyment and debt repayment. Those features will be added to the application workflow only after their rules are fully defined and tested.
+
 The program accepts an allowance, a positive whole-number period in days, and amounts to protect for internet, transport, and emergencies. It subtracts those commitments and treats the remaining balance as feeding funds. It includes category purchases, repeated-purchase limits, savings, day advancement, and JSON saving and loading.
 
 Money calculations use Python's `Decimal`. The input loop rejects negative or nonfinite money values, invalid numeric text, and zero, negative, or fractional days. When commitments exceed the allowance, it reports the shortfall and prompts for another attempt. A fully committed allowance produces a daily budget of zero.
@@ -174,6 +180,7 @@ Starter research question: How does a priority-based allocation rule compare wit
 | 2026-11-30 | Added a five-step Streamlit profile survey, stored answers in Session State, collected allowance details after survey completion, and connected the form to a reusable survey-conversion helper in `allocation.py`. | Build the browser allocation questions and generate the final budget summary. |
 | 2026-12-02 | Added Streamlit allocation screens for internet, transport, emergency, and medical funds. The interface now uses reusable recommendation limits, validates the final commitment set, and displays the protected total, feeding balance, and daily feeding budget. Added an immediate rerun after allowance submission so the form cleanly changes to the internet-allocation screen, and error handling for allocations that exceed the available allowance. | Connect the completed browser budget to persistent balances and a spending screen. |
 | 2026-12-06 | Added a **Select Budget** action after the Streamlit budget summary. The user now receives a clear confirmation screen after choosing the proposed budget. | Create browser-side category balances from the confirmed budget, then build the spending screen. |
+| 2026-12-06 | Began PostgreSQL integration with an environment-variable-based connection module and Git protection for local credentials. | Complete the SQLAlchemy models and persist confirmed budgets. |
 
 ## Planned development
 
