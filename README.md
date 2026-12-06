@@ -14,7 +14,7 @@ The notebook and Python script both include savings modes and day advancement. N
 
 ## Database foundation
 
-PostgreSQL integration has begun with `database.py`, which loads connection credentials from a local `.env` file and creates a SQLAlchemy database engine. The `.env` file is ignored by Git and must never be committed. The next database milestone is to complete the ORM models for budgets, category allocations, and transaction history, then save a confirmed Streamlit budget to PostgreSQL.
+PostgreSQL integration has begun with `database.py`, which loads connection credentials from a local `.env` file and creates a SQLAlchemy database engine. The `.env` file is ignored by Git and must never be committed. `models.py` now contains the first SQLAlchemy ORM model, `Budget`, mapping the allowance-period and savings-state fields from the PostgreSQL `budgets` table. The next database milestone is to add the category-allocation and transaction models, then save a confirmed Streamlit budget to PostgreSQL.
 
 The intended data model will support the current categories as well as future planned balances, including enjoyment and debt repayment. Those features will be added to the application workflow only after their rules are fully defined and tested.
 
@@ -181,6 +181,7 @@ Starter research question: How does a priority-based allocation rule compare wit
 | 2026-12-02 | Added Streamlit allocation screens for internet, transport, emergency, and medical funds. The interface now uses reusable recommendation limits, validates the final commitment set, and displays the protected total, feeding balance, and daily feeding budget. Added an immediate rerun after allowance submission so the form cleanly changes to the internet-allocation screen, and error handling for allocations that exceed the available allowance. | Connect the completed browser budget to persistent balances and a spending screen. |
 | 2026-12-06 | Added a **Select Budget** action after the Streamlit budget summary. The user now receives a clear confirmation screen after choosing the proposed budget. | Create browser-side category balances from the confirmed budget, then build the spending screen. |
 | 2026-12-06 | Began PostgreSQL integration with an environment-variable-based connection module and Git protection for local credentials. | Complete the SQLAlchemy models and persist confirmed budgets. |
+| 2026-12-06 | Added the initial SQLAlchemy `Budget` model, including the allowance-period and savings-state fields mapped from PostgreSQL. | Create the category-allocation model. |
 
 ## Planned development
 
