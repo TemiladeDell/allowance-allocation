@@ -5,6 +5,13 @@ from allocation import (
     commitment_function,
     allocation_function
 )
+from budget_service import (
+    create_confirmed_budget,
+    get_budget_with_allocations,
+    get_or_create_demo_user,
+    record_spending
+)
+
 st.set_page_config(
     page_title="Student Mode",
     page_icon=":material/account_balance_wallet:",
@@ -141,7 +148,7 @@ if st.session_state.survey_step < 5:
 if st.session_state.survey_step == 5:
     with st.form("allowance_form"):
         allowance = st.number_input("Enter your monthly allowance: ", 
-                    min_value=0, 
+                    min_value=1, 
                     step=1, 
                     key="allowance", 
                     placeholder="Enter your allowance here")
@@ -335,21 +342,166 @@ if st.session_state.survey_step == 10:
         st.write(f"Daily feeding budget: ₦{daily_feeding_budget:,.2f}")
         with st.container(horizontal_alignment="center"):
             if st.button("Select Budget", width="stretch"):
-                st.session_state["survey_step"] = 11
-                st.rerun()
+                try:
+                    user_id = st.session_state.get("user_id")
+
+                    if user_id is None:
+                        user_id = get_or_create_demo_user()
+                        st.session_state["user_id"] = user_id
+
+                    budget_id = create_confirmed_budget(
+                        user_id=user_id,
+                        total_allowance=st.session_state["total_allowance"],
+                        duration_days=st.session_state["budget_days"],
+                        feeding_balance=feeding_balance,
+                        daily_feeding_budget=daily_feeding_budget,
+                        selected_allocations=selected
+                    )
+
+                    st.session_state["budget_id"] = budget_id
+                    st.session_state["survey_step"] = 11
+                    st.rerun()
+
+                except ValueError as error:
+                    st.error(error)
             else:
-                st.warning(
-                    "Please review your budget allocations before proceeding."
-                )
                 if st.button("Go back to adjust allocations", width="stretch"):
                     st.session_state["survey_step"] = 6
                     st.rerun()
 
-
 if st.session_state.survey_step == 11:
     with survey_area:
         st.subheader("Budget selected", text_alignment="center")
-        st.success("Your budget has been successfully selected.")
-        st.write(
-            "You can now use this budget to manage your allowance effectively."
+        st.success("Your budget has been saved successfully.")
+
+        if st.button("Start using my budget", width="stretch"):
+            st.session_state["survey_step"] = 12
+            st.rerun()
+
+
+if st.session_state.survey_step == 12:
+    with survey_area:
+        st.subheader("My budget", text_alignment="center")
+        spending_message = st.session_state.pop(
+        "spending_message",
+        None
         )
+
+        if spending_message is not None:
+            st.toast(spending_message)
+
+        try:
+            budget_data = get_budget_with_allocations(
+                st.session_state["budget_id"]
+            )
+
+            allocations = budget_data["allocations"]
+            feeding = allocations["feeding"]
+
+            with st.container(border=True):
+                st.markdown("**Today's feeding allowance**")
+                st.write(
+                    f"You can spend "
+                    f"₦{feeding['daily_available']:,.2f} today."
+                )
+                st.caption(
+                    f"Daily allocation: ₦{feeding['daily_limit']:,.2f} "
+                    f"| Spent today: ₦{feeding['spent_today']:,.2f}"
+                )
+
+            st.subheader("Available balances", text_alignment="center")
+
+            display_order = [
+                "feeding",
+                "internet",
+                "transport",
+                "emergency",
+                "medical",
+                "savings",
+                "enjoyment",
+                "debt_repayment"
+            ]
+
+            left_column, right_column = st.columns(2)
+
+            for index, category in enumerate(display_order):
+                values = allocations[category]
+
+                if index % 2 == 0:
+                    column = left_column
+                else:
+                    column = right_column
+
+                with column:
+                    with st.container(border=True):
+                        st.markdown(
+                            f"**{category.replace('_', ' ').title()}**"
+                        )
+                        st.write(
+                            f"Available: ₦{values['current_balance']:,.2f}"
+                        )
+
+                        if values["daily_limit"] is not None:
+                            st.caption(
+                                f"Daily allocation: "
+                                f"₦{values['daily_limit']:,.2f}"
+                            )
+
+            with st.form("spending_form"):
+                category = st.selectbox(
+                    "What did you spend money on?",
+                    [
+                        "feeding",
+                        "internet",
+                        "transport",
+                        "emergency",
+                        "medical",
+                        "enjoyment"
+                    ]
+                )
+
+                amount = st.number_input(
+                    "Amount spent",
+                    min_value=1.0,
+                    step=100.0
+                )
+
+                description = st.text_input(
+                    "Description (optional)"
+                )
+
+                submitted = st.form_submit_button(
+                    "Record spending",
+                    width="stretch"
+                )
+
+            if submitted:
+                try:
+                    result = record_spending(
+                        budget_id=st.session_state["budget_id"],
+                        category=category,
+                        amount=amount,
+                        description=description
+                    )
+
+                    message = (
+                        f"₦{amount:,.2f} recorded for "
+                        f"{result['category'].replace('_', ' ').title()}. "
+                        f"Remaining balance: "
+                        f"₦{result['current_balance']:,.2f}"
+                    )
+
+                    if result["daily_available"] is not None:
+                        message += (
+                            f". Available for feeding today: "
+                            f"₦{result['daily_available']:,.2f}"
+                        )
+
+                    st.session_state["spending_message"] = message
+                    st.rerun()
+
+                except ValueError as error:
+                    st.error(error)
+
+        except ValueError as error:
+            st.error(error)
