@@ -118,9 +118,15 @@ Streamlit opens the prototype in a local browser tab. Complete the screens in th
 2. Enter the allowance amount and the number of days it must last.
 3. Review each recommended amount and choose a controlled allocation for internet, transport, emergency, and medical needs.
 4. Read the final budget summary, including the protected total, feeding balance, and daily feeding budget.
+5. Select Budget to confirm the proposed budget.
+6. Proceed to the spending screen to view category balances and record expenses under feeding, internet, transport, emergency, medical, and enjoyment.
 
-The app prevents a category allocation above its displayed maximum. If the combined protected allocations exceed the allowance, it shows an error instead of creating an invalid budget. Current values exist only while the browser session remains open; saving, spending, savings, and day advancement remain available through the terminal prototype rather than the browser interface.
+The app prevents a category allocation above its displayed maximum. If the combined protected allocations exceed the allowance, it shows an error instead of creating an invalid budget. 
+Confirmed budgets and their category allocations are persisted in PostgreSQL through SQLAlchemy. Spending operations are handled through the budget service, which validates purchases, updates category balances, and records transaction details.
 
+The database connection uses credentials loaded from a local .env file. This file is excluded from Git and must never be committed.
+
+Savings and day advancement are implemented in the underlying Python model but have not yet been integrated into the Streamlit workflow.
 For notebook experiments, use the following workflow.
 
 Open `allowance_allocation_jupyter_notebook.ipynb` in Jupyter or VS Code with the Python and Jupyter extensions. Select a Python kernel and run the import and function-definition cells in order. The standalone `print(user_menu())` cell is an interactive experiment without JSON saving. For a saved session, run the following command in a new cell.
@@ -137,13 +143,15 @@ For an allowance of ₦80,000 over 31 days, with ₦5,000 for internet, ₦10,00
 
 ## Verification
 
+On 7 December 2026, two manual verification scripts, test_database.py and test_budget_service.py, executed successfully. The database checks confirmed the SQLAlchemy relationships between users, budgets, category allocations, and transactions. The budget-service checks confirmed successful budget creation and retrieval, including eight category allocations, and successful deletion of the temporary test budget. These were manual verification scripts; no automated pytest tests were discovered.
+
+On 29 November 2026, the synchronized notebook and allocation.py model parsed successfully. Checks confirmed that a full medical-reserve purchase reduces only the medical balance, leaves daily limits unchanged, and preserves normal daily-limit behaviour for a feeding purchase. JSON checks confirmed that a medical-enabled budget resumes correctly and an older save without medical loads the category as zero. A simulated setup also confirmed that the profile questions create the expected medical category and daily limits.
+
 On 25 November 2026, all 56 checks passed for the automatic-savings correction across both notebook and script. The 34 savings and integration checks covered function parity, import safety, all three first-day rates, duplicate prevention, daily deductions excluding carryover, reluctant leftovers, switches in both directions, next-day rate changes, missed days, period end, zero feeding allowances, invalid rates, insufficient funds, complete menus, save/resume, next-day resume, and migration of earlier manual-savings saves. Another 22 checks covered purchase validation, cancellation, category-specific debits, missing/corrupt saves, full notebook execution, and the script entry point.
 
 On 25 November 2026, all 23 checks passed against the saved notebook executed in a fresh namespace. They covered all three voluntary rates, duplicate contributions, cancellation and invalid choices, insufficient funds, the original daily percentage base, reluctant day closing, carryover, scheduled mode changes, missed days, final-day handling, backward dates, invalid purchases, complete menu sessions, save/resume, next-day resumption, missing and corrupt files, and legacy balances. Simulated inputs, explicit dates, and temporary files were used. The personal balance-guide Markdown cell was removed before testing and publishing.
 
-On 29 November 2026, the synchronized notebook and `allocation.py` model parsed successfully. Checks confirmed that a full medical-reserve purchase reduces only the medical balance, leaves daily limits unchanged, and preserves normal daily-limit behaviour for a feeding purchase. JSON checks confirmed that a medical-enabled budget resumes correctly and an older save without `medical` loads the category as zero. A simulated setup also confirmed that the profile questions create the expected medical category and daily limits.
-
-The earlier Python migration was checked against its matching notebook milestone using simulated new-budget and resumed-budget sessions. The checks compared prompts, outputs, and saved balances, including a rejected repeat purchase. Additional checks covered import behavior and invalid save files.
+The earlier Python migration was checked against its matching notebook milestone using simulated new-budget and resumed-budget sessions. The checks compared prompts, outputs, and saved balances, including a rejected repeat purchase. Additional checks covered import behaviour and invalid save files.
 
 On 24 November 2026, eleven purchase and menu checks passed for the new notebook flow. They covered category-specific deductions, repeated overspending, invalid choices and amounts, cancellation, zero availability, and a complete menu session. Seven additional persistence checks passed, covering exact decimal round trips, resumed purchases, retained daily limits, new saves, missing files, corrupt files, and rejection of previous-day saves. Temporary files were used for these checks.
 
@@ -161,6 +169,20 @@ On 23 November 2026, eight scripted checks executed the refactored notebook code
 | Academic paper draft | Describe the research question, related work, model, evaluation, results, and limitations. Include instructions to reproduce results from a tagged version. |
 
 Starter research question: How does a priority-based allocation rule compare with a fixed-percentage split on essential-expense coverage and emergency-reserve funding across different student budgets?
+
+## Version 1.5 scope
+
+| Deliverable | Completion criteria |
+| --- | --- |
+| Allocation model | Accept a student's allowance and budget period, generate NGN category allocations, enforce daily spending limits, and handle invalid inputs, shortfalls, and rounding. Document allocation priorities and recommendation rules. |
+| Student Mode interface | Provide a Streamlit workflow for student profiling, allowance entry, allocation recommendations, budget review, confirmation, and category-based spending. |
+| Database integration | Persist users, confirmed budgets, category allocations, and spending transactions in PostgreSQL through SQLAlchemy. Keep database credentials outside the repository using environment variables. |
+| Spending management | Validate purchases against available category balances and applicable daily limits. Deduct spending from the appropriate category and record transaction details. |
+| Savings and day advancement | Support the defined savings modes, scheduled savings deductions, unused daily allowance handling, and date advancement without duplicate deductions. Integrate these rules into the application workflow. |
+| Evaluation | Compare the proposed allocation rules with a fixed-percentage baseline using documented synthetic student scenarios. Measure essential expenses covered, reserve targets met, and budget violations. Record assumptions and limitations. |
+| Academic paper draft | Describe the research question, related work, model design, implementation, evaluation, results, and limitations. Include instructions for reproducing the evaluation. |
+
+Starter research question: How does a priority-based, dynamically managed allowance allocation model compare with a fixed-percentage allocation baseline in maintaining essential-expense coverage and funding reserves across different student budget scenarios?
 
 ## Progress log
 
@@ -182,6 +204,9 @@ Starter research question: How does a priority-based allocation rule compare wit
 | 2026-12-06 | Added a **Select Budget** action after the Streamlit budget summary. The user now receives a clear confirmation screen after choosing the proposed budget. | Create browser-side category balances from the confirmed budget, then build the spending screen. |
 | 2026-12-06 | Began PostgreSQL integration with an environment-variable-based connection module and Git protection for local credentials. | Complete the SQLAlchemy models and persist confirmed budgets. |
 | 2026-12-06 | Added the initial SQLAlchemy `Budget` model, including the allowance-period and savings-state fields mapped from PostgreSQL. | Create the category-allocation model. |
+| 2026-12-07 | Expanded the SQLAlchemy architecture with `User`, `Budget`, `CategoryAllocation`, and `Transaction` models. Added `budget_service.py` to handle confirmed-budget creation, budget retrieval, and spending operations. | Connect the database-backed budget service to the Streamlit interface and verify spending operations. |
+| 2026-12-07 | Integrated confirmed-budget creation and category-balance retrieval into the Streamlit workflow. Added a spending interface for feeding, internet, transport, emergency, medical, and enjoyment expenses. | Verify spending validation, category balance updates, and transaction persistence. |
+| 2026-12-07 | Successfully executed `test_database.py` and `test_budget_service.py` as manual verification scripts. Confirmed user-budget-allocation-transaction relationships, successful budget creation and retrieval with eight allocations, and test-budget deletion. | Integrate savings and day advancement into Streamlit, then develop transaction history. |
 
 ## Planned development
 
