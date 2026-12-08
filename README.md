@@ -210,7 +210,7 @@ Starter research question: How does a priority-based, dynamically managed allowa
 
 ## Planned development
 
-Next, connect the completed Streamlit budget to persistent category balances and a browser spending screen. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is a later research direction. Functions remain together while these responsibilities develop.
+Next, connect the completed Streamlit budget to persistent category balances and a browser spending screen. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is an upcoming research direction. Functions remain together while these responsibilities develop.
 
 ## GitHub workflow
 
