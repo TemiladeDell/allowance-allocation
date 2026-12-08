@@ -170,7 +170,7 @@ On 23 November 2026, eight scripted checks executed the refactored notebook code
 
 Starter research question: How does a priority-based allocation rule compare with a fixed-percentage split on essential-expense coverage and emergency-reserve funding across different student budgets?
 
-## Version 1.5 scope
+## Version 1.5 scope(v1.5)
 
 | Deliverable | Completion criteria |
 | --- | --- |
