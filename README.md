@@ -159,7 +159,7 @@ Earlier on 24 November 2026, five scenarios compared the script's prompts and ou
 
 On 23 November 2026, eight scripted checks executed the refactored notebook code in fresh namespaces with simulated input. They covered a funded budget, a fully committed allowance, invalid money text, zero days, fractional days, a shortfall followed by a valid attempt, a nonfinite allowance, and a negative commitment. All eight passed. The checks were run during development and are not yet stored as a test suite in the repository. They verified the input and calculation flow. Evaluation of student outcomes remains pending.
 
-## Version 1 scope
+## Version 1 scope(v1.0)
 
 | Deliverable | Completion criteria |
 | --- | --- |
