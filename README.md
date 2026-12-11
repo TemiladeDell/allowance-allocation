@@ -208,7 +208,7 @@ Starter research question: How does a priority-based, dynamically managed allowa
 | 2026-12-07 | Integrated confirmed-budget creation and category-balance retrieval into the Streamlit workflow. Added a spending interface for feeding, internet, transport, emergency, medical, and enjoyment expenses. | Verify spending validation, category balance updates, and transaction persistence. |
 | 2026-12-07 | Successfully executed `test_database.py` and `test_budget_service.py` as manual verification scripts. Confirmed user-budget-allocation-transaction relationships, successful budget creation and retrieval with eight allocations, and test-budget deletion. | Integrate savings and day advancement into Streamlit, then develop transaction history. |
 
-## Planned developments
+## Planned development
 
 Next, connect the completed Streamlit budget to persistent category balances and a browser spending screen. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is an upcoming research direction. Functions remain together while these responsibilities develop.
 
