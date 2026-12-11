@@ -212,6 +212,6 @@ Starter research question: How does a priority-based, dynamically managed allowa
 
 Next, connect the completed Streamlit budget to persistent category balances and a browser spending screen. Later stages will address transaction history, debt repayment deadlines, delayed allowances, and evaluation against a baseline. A database and a simulated web interface are planned to demonstrate Student Mode as a potential feature for an established financial platform. AI-assisted prediction is an upcoming research direction. Functions remain together while these responsibilities develop.
 
-## GitHub workflow
+## GitHub workflows
 
 Track the program, model, evaluation, and paper as GitHub issues. Commit each completed change with a message that describes the outcome. Update this log at milestones with what changed, how it was checked, and any assumptions that affect later work. Tag releases so the paper can reference the exact version used for its results. 
